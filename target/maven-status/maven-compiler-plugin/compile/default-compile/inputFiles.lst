@@ -1,0 +1,8 @@
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/TiktokApplication.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/config/LocalWebConfig.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/controller/VideoController.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/model/VideoMetadata.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/repository/VideoRepository.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/service/BlobStorageService.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/service/LocalVideoService.java
+/home/krush-soni/Desktop/tiktok-cloud-app/tiktok-cloud-app/src/main/java/com/ulster/tiktok/service/VideoService.java

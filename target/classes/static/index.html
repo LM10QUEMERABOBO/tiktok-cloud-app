@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudTok - Scalable Video Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .snap-container {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: calc(100vh - 64px);
+        }
+        .snap-item {
+            scroll-snap-align: start;
+            height: calc(100vh - 64px);
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans">
+
+    <!-- Top Navbar -->
+    <nav class="h-16 bg-zinc-900 border-b border-zinc-800 px-6 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <span class="text-xl font-bold bg-gradient-to-r from-pink-500 to-cyan-400 bg-clip-text text-transparent">
+                CloudTok
+            </span>
+            <span class="text-xs bg-zinc-800 text-zinc-400 px-2 py-0.5 rounded">Azure Cloud Native</span>
+        </div>
+        <button onclick="toggleModal(true)" class="bg-pink-600 hover:bg-pink-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+            + Upload Video
+        </button>
+    </nav>
+
+    <!-- Vertical Video Feed -->
+    <main id="videoFeed" class="snap-container max-w-md mx-auto bg-zinc-950 border-x border-zinc-800">
+        <div class="flex items-center justify-center h-full text-zinc-500">Loading feed...</div>
+    </main>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-xl max-w-md w-full p-6">
+            <h2 class="text-lg font-bold mb-4">Upload Short Video</h2>
+            <form id="uploadForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Creator Handle</label>
+                    <input type="text" id="creator" required placeholder="@krish" class="w-full bg-zinc-800 border border-zinc-700 rounded p-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">Caption / Title</label>
+                    <input type="text" id="title" required placeholder="Deploying Java to Azure!" class="w-full bg-zinc-800 border border-zinc-700 rounded p-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">MP4 Video File</label>
+                    <input type="file" id="videoFile" accept="video/mp4" required class="w-full text-sm text-zinc-400">
+                </div>
+                <div id="uploadStatus" class="text-xs text-cyan-400 hidden">Uploading to Azure Blob Storage...</div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button type="button" onclick="toggleModal(false)" class="px-4 py-2 text-sm text-zinc-400 hover:text-white">Cancel</button>
+                    <button type="submit" class="bg-pink-600 hover:bg-pink-500 px-4 py-2 rounded text-sm font-semibold">Publish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleModal(show) {
+            document.getElementById('uploadModal').classList.toggle('hidden', !show);
+        }
+
+        async function loadFeed() {
+            const feedEl = document.getElementById('videoFeed');
+            try {
+                const res = await fetch('/api/videos');
+                const videos = await res.json();
+
+                if (!videos.length) {
+                    feedEl.innerHTML = `<div class="flex items-center justify-center h-full text-zinc-500">No videos yet. Click "+ Upload Video" to add one!</div>`;
+                    return;
+                }
+
+                feedEl.innerHTML = videos.map(v => `
+                    <div class="snap-item relative flex items-center justify-center bg-black border-b border-zinc-900">
+                        <video src="${v.videoUrl}" class="w-full h-full object-contain" controls loop playsinline></video>
+                        <div class="absolute bottom-14 left-4 right-16 pointer-events-none">
+                            <p class="font-bold text-sm drop-shadow">${v.creator}</p>
+                            <p class="text-sm text-zinc-200 drop-shadow">${v.title}</p>
+                        </div>
+                        <div class="absolute bottom-16 right-4 flex flex-col items-center">
+                            <button onclick="likeVideo('${v.id}')" class="bg-zinc-800/80 hover:bg-pink-600 p-3 rounded-full transition">
+                                ❤️
+                            </button>
+                            <span id="likes-${v.id}" class="text-xs font-bold mt-1">${v.likes}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                feedEl.innerHTML = `<div class="flex items-center justify-center h-full text-red-400">Error loading feed. Check backend connection.</div>`;
+            }
+        }
+
+        async function likeVideo(id) {
+            const res = await fetch(`/api/videos/${id}/like`, { method: 'POST' });
+            if (res.ok) {
+                const updated = await res.json();
+                document.getElementById(`likes-${id}`).innerText = updated.likes;
+            }
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const statusEl = document.getElementById('uploadStatus');
+            statusEl.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('creator', document.getElementById('creator').value);
+            formData.append('title', document.getElementById('title').value);
+            formData.append('file', document.getElementById('videoFile').files[0]);
+
+            const res = await fetch('/api/videos/upload', { method: 'POST', body: formData });
+            statusEl.classList.add('hidden');
+
+            if (res.ok) {
+                toggleModal(false);
+                document.getElementById('uploadForm').reset();
+                loadFeed();
+            } else {
+                alert('Upload failed. Check server logs.');
+            }
+        });
+
+        loadFeed();
+    </script>
+</body>
+</html>
